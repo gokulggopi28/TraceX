@@ -1,4 +1,4 @@
-package com.gokul.osm_getx_map
+package com.tracex.app
 
 import io.flutter.embedding.android.FlutterActivity
 

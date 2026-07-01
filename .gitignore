@@ -5,9 +5,11 @@
 *.swp
 .DS_Store
 .atom/
+.build/
 .buildlog/
 .history
 .svn/
+.swiftpm/
 migrate_working_dir/
 
 # IntelliJ related
@@ -41,3 +43,15 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Local machine paths (do NOT share)
+android/local.properties
+
+# Environment / secrets
+.env
+*.env
+
+# Signing keys
+*.jks
+*.keystore
+key.properties

@@ -1,9 +1,12 @@
 // lib/controllers/app_map_controller.dart
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:location/location.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../../../../services/routing_service.dart';
+import '../../../../config/app_config.dart';
+import '../../../../data/sample_routes.dart';
 import 'package:flutter_polyline_points/flutter_polyline_points.dart';
 import 'package:flutter_map/flutter_map.dart';
 
@@ -41,8 +44,7 @@ class AppMapController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    // TODO: replace with secure retrieval of your ORS key
-    routingService = RoutingService('YOUR_ORS_API_KEY');
+    routingService = RoutingService(AppConfig.orsApiKey);
 
     // try to obtain current location if user allows using device location
     if (useDeviceLocation.value) {
@@ -131,7 +133,7 @@ class AppMapController extends GetxController {
   }
 
   void _setDefaultLocation() {
-    currentLocation.value = LatLng(51.509364, -0.128928); // default (London)
+    currentLocation.value = LatLng(AppConfig.defaultLatitude, AppConfig.defaultLongitude);
     try {
       mapController.move(currentLocation.value, currentZoom.value);
     } catch (_) {}
@@ -156,7 +158,7 @@ class AppMapController extends GetxController {
     try {
       mapController.move(currentLocation.value, currentZoom.value);
     } catch (e) {
-      print('mapController.move error (zoomIn): $e');
+      debugPrint('mapController.move error (zoomIn): $e');
     }
   }
 
@@ -166,7 +168,7 @@ class AppMapController extends GetxController {
       try {
         mapController.move(currentLocation.value, currentZoom.value);
       } catch (e) {
-        print('mapController.move error (zoomOut): $e');
+        debugPrint('mapController.move error (zoomOut): $e');
       }
     }
   }
@@ -185,6 +187,29 @@ class AppMapController extends GetxController {
     optimizedRoutePoints.clear();
     totalDistanceKm.value = 0.0;
     totalDurationSec.value = 0;
+  }
+
+  // -----------------------
+  // Sample data loader
+  // -----------------------
+  /// Loads pre-defined London landmark waypoints for demo purposes.
+  void loadSampleRoute() {
+    clearWaypoints();
+    final samples = SampleRoutes.londonLandmarks;
+    for (final s in samples) {
+      waypoints.add(s.location);
+    }
+    // Center map on London
+    currentLocation.value = LatLng(51.509364, -0.128928);
+    currentZoom.value = 13.0;
+    try {
+      mapController.move(currentLocation.value, currentZoom.value);
+    } catch (_) {}
+    Get.snackbar(
+      'sample_loaded'.tr,
+      'sample_loaded_msg'.tr,
+      snackPosition: SnackPosition.BOTTOM,
+    );
   }
 
   // -----------------------
@@ -300,7 +325,7 @@ class AppMapController extends GetxController {
       // Otherwise parse ordered stops from optimization result then request directions
       await processOptimizationResult(result);
     } catch (e) {
-      print('Optimize error: $e');
+      debugPrint('Optimize error: $e');
       Get.snackbar('Optimize error', e.toString());
     } finally {
       isOptimizing.value = false;
@@ -443,31 +468,11 @@ class AppMapController extends GetxController {
       }
 
       // nothing parsed => log for debugging
-      print('Unable to derive route geometry from ORS optimization result: $result');
+      debugPrint('Unable to derive route geometry from ORS optimization result: $result');
       Get.snackbar('Optimize', 'Could not obtain route geometry — check logs.');
     } catch (e) {
-      print('processOptimizationResult error: $e');
+      debugPrint('processOptimizationResult error: $e');
       Get.snackbar('Error', e.toString());
-    }
-  }
-  void setLocationToDubai() {
-    // 1. Define Dubai's coordinates (Lat/Lon)
-    final dubaiLatLng = LatLng(25.2697, 55.3095); 
-
-    // 2. Update the observable state
-    currentLocation.value = dubaiLatLng;
-    currentZoom.value = 12.0; // Optionally set a good starting zoom level for a city
-
-    // 3. Move the FlutterMap camera
-    try {
-      mapController.move(currentLocation.value, currentZoom.value);
-      // Ensure other location states are handled
-      locationAvailable.value = false;
-      useDeviceLocation.value = false; // Usually, manual set means turning GPS off
-      errorMessage.value = '';
-      Get.snackbar('Location Changed', 'Map center set to Dubai', snackPosition: SnackPosition.BOTTOM);
-    } catch (e) {
-      print('mapController.move error (set to Dubai): $e');
     }
   }
 }

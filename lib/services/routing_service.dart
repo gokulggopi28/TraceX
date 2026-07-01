@@ -1,5 +1,6 @@
 // lib/services/routing_service.dart
 import 'package:dio/dio.dart';
+import '../config/app_config.dart';
 
 class RoutingService {
   final Dio _dio;
@@ -7,11 +8,11 @@ class RoutingService {
 
   RoutingService(this.orsApiKey)
       : _dio = Dio(BaseOptions(
-          baseUrl: 'https://api.openrouteservice.org',
+          baseUrl: AppConfig.orsBaseUrl,
           headers: {
             'Authorization': orsApiKey,
             'Content-Type': 'application/json',
-            'User-Agent': 'osm_getx_map/1.0 (+https://example.com; contact:you@example.com)',
+            'User-Agent': '${AppConfig.appName}/${AppConfig.appVersion}',
           },
         ));
 
